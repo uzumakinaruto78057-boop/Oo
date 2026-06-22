@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #050505; overflow: hidden; }
+        canvas { display: block; image-rendering: pixelated; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Player state
+        let ship = { 
+            x: canvas.width / 2, 
+            y: canvas.height - 100, 
+            vx: 0, 
+            friction: 0.92, // How fast it slows down
+            accel: 1.2      // Acceleration speed
+        };
+
+        let keys = {};
+        window.addEventListener('keydown', (e) => keys[e.code] = true);
+        window.addEventListener('keyup', (e) => keys[e.code] = false);
+
+        function update() {
+            // Background
+            ctx.fillStyle = "#050505";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Calculate Speed with Shift Boost
+            let currentAccel = keys['ShiftLeft'] ? ship.accel * 2 : ship.accel;
+
+            // Apply forces to velocity
+            if (keys['ArrowLeft'] || keys['KeyA']) ship.vx -= currentAccel;
+            if (keys['ArrowRight'] || keys['KeyD']) ship.vx += currentAccel;
+
+            // Apply friction and move
+            ship.vx *= ship.friction;
+            ship.x += ship.vx;
+
+            // Keep within screen
+            if (ship.x < 0) { ship.x = 0; ship.vx = 0; }
+            if (ship.x > canvas.width - 40) { ship.x = canvas.width - 40; ship.vx = 0; }
+
+            // Draw "2b2t" Blocky Ship
+            ctx.fillStyle = "#444";
+            ctx.fillRect(ship.x, ship.y, 40, 20); // Hull
+            ctx.fillStyle = "#ff5555";
+            ctx.fillRect(ship.x + 10, ship.y - 10, 20, 20); // Cockpit
+
+            requestAnimationFrame(update);
+        }
+        update();
+    </script>
+</body>
+</html>
+
